@@ -122,13 +122,13 @@ with tab_estimate:
     st.subheader("Describe the car")
     st.caption(f"Trained from {len(frame):,} cleaned listings · Data source: {st.session_state.get('dataset_source', 'project data')}")
     makes = sorted(frame["Make"].dropna().unique().tolist())
-    with st.form("estimate_form"):
+    with st.container(border=True):
         left, right = st.columns(2, gap="large")
         with left:
-            make = st.selectbox("Make", makes)
+            make = st.selectbox("Make", makes, key="selected_make")
             make_rows = frame[frame["Make"] == make]
             models = sorted(make_rows["model"].dropna().unique().tolist())
-            car_model = st.selectbox("Model", models)
+            car_model = st.selectbox("Model", models, key=f"selected_model_{make}")
             year_min = int(frame["year"].min())
             year_max = int(frame["year"].max())
             year = st.number_input("Year", min_value=year_min, max_value=year_max, value=min(2018, year_max), step=1)
@@ -144,7 +144,9 @@ with tab_estimate:
             engine_max = max(10.0, float(frame["engineSize"].max()))
             engine_size = st.number_input("Engine size (L)", min_value=0.0, max_value=engine_max, value=2.0, step=0.1)
             asking_price = st.number_input("Seller asking price (£)", min_value=0, max_value=250_000, value=17_000, step=250)
-        submitted = st.form_submit_button("Estimate value", type="primary", use_container_width=True)
+        submitted = st.button("Estimate value", type="primary", use_container_width=True)
+
+    # Only display a prediction for the current set of submitted inputs.
 
     if submitted:
         row = make_prediction_row(
